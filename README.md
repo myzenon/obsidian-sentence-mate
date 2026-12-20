@@ -8,6 +8,38 @@ You write everything yourself. AI only improves the same sentence, in place. It 
 
 In this recording, AI improves the first sentence while the second one is typed. The second sentence is already good, so it turns light green. Then `\r` opens the box, and `revert` brings the old words back. The recording uses a saved answer from `claude-haiku-5-5`.
 
+## Install
+
+You need Obsidian 1.11.4 or newer on a desktop computer, and an API key from an AI provider. Your provider may charge you for what you use.
+
+The plugin is installed with **BRAT**, a community plugin that installs other plugins from GitHub and updates them.
+
+**1. Install BRAT**
+
+Open [BRAT's page](https://obsidian.md/plugins?id=obsidian42-brat), then install and enable it. You can also find it in Obsidian: **Settings → Community plugins → Browse**, then search for `BRAT`.
+
+**2. Add Sentence Mate**
+
+Paste this into your browser's address bar. It opens BRAT in Obsidian with the repository already filled in:
+
+```
+obsidian://brat?plugin=myzenon/obsidian-sentence-mate
+```
+
+Choose **Latest version**, keep **Enable after installing the plugin** on, and click **Add plugin**.
+
+If nothing opens, run the command `BRAT: Plugins: Add a beta plugin for testing` in Obsidian, and paste `myzenon/obsidian-sentence-mate`.
+
+**3. Connect your AI**
+
+Open **Settings → Sentence Mate**, choose your AI provider, paste your API key, and choose a model. Click **Test** to see an answer, the time, and the tokens used.
+
+Now write a sentence in any note, and start the next one.
+
+**Update:** run the command `BRAT: Plugins: Check for updates to all beta plugins and UPDATE`, or turn on **Auto-update plugins at startup** in BRAT's settings.
+
+**AI providers:** OpenCode Go, OpenAI, OpenRouter, Google Gemini, DeepSeek, Groq, Mistral, xAI, Ollama, and LM Studio are in the list. "Custom" takes any address that accepts the OpenAI Chat Completions format. Only OpenCode Go has been tested with real answers.
+
 ## How it works
 
 AI starts on a sentence when you start the next one, when you press Enter, or when you stop typing for 1 second. It leaves a good sentence alone, fixes small mistakes, or rephrases.
@@ -46,17 +78,6 @@ Click the status bar to open the menu:
 Choose the same item again to remove the comments. They are hidden in reading view. If the end comment is missing, AI stays off until the end of the note.
 
 The icon in the status bar is green when AI is on where your cursor is, orange when it is off there (with `Note disabled` or `Section disabled` next to it when only that is off), and red when a problem stops AI, such as `limit reached`.
-
-## Install
-
-The plugin is for desktop only and needs Obsidian 1.11.4 or newer. It is not in the community plugin list. Install it with [BRAT](https://github.com/TfTHacker/obsidian42-brat):
-
-1. Install and turn on BRAT from Community plugins.
-2. Run BRAT's command to add a beta plugin, and paste `myzenon/obsidian-sentence-mate`.
-3. Open the Sentence Mate settings, choose your AI provider, and paste your API key.
-4. Choose a model and click **Test**. It shows the answer, the time, and the tokens used.
-
-You need your own API key, and your provider may charge you. The settings list has OpenCode Go, OpenAI, OpenRouter, Google Gemini, DeepSeek, Groq, Mistral, xAI, Ollama, and LM Studio. "Custom" takes any address that accepts the OpenAI Chat Completions format. Only OpenCode Go has been tested with real answers.
 
 ## Privacy
 

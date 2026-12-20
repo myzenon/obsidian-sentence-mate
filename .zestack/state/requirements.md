@@ -34,7 +34,7 @@ The existing plugins we found need a select, a click, or a command for every rep
 ## Scope
 
 - The plugin's name is **Sentence Mate**, with the id `sentence-mate` and the repo `myzenon/obsidian-sentence-mate`.
-- Only for the human first. Maybe published later.
+- Shared only through GitHub, installed with BRAT. It is not submitted to the Obsidian Community directory.
 - Desktop only: Mac, Linux, and Windows, because the human uses all three. No phone for now.
 
 ## AI provider
