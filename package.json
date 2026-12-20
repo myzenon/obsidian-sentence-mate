@@ -2,6 +2,7 @@
 	"name": "writer-assistant",
 	"version": "0.1.2",
 	"description": "Improves your English sentence by sentence while you write in Obsidian.",
+	"license": "MIT",
 	"private": true,
 	"main": "main.js",
 	"type": "module",

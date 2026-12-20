@@ -23,7 +23,7 @@ Chosen by the AI while building, the human can change each one:
 ## Tasks
 
 ### `01a291ad-1fbb-711b-a58a-2cf96cc91794` — Build the keys, the box, the hotkeys, the hover, and the status bar menu
-Focus: the human tries it with a real model in `test-vault/`
+Focus: the human uses it in real notes and reports the result later
 
 ## Done when
 

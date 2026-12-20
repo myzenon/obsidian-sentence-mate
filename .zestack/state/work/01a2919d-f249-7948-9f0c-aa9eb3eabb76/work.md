@@ -30,7 +30,7 @@ Chosen by the AI while building, the human can change each one:
 ## Tasks
 
 ### `01a291a2-2fed-7ce0-9148-4e0af8f71787` — Build the main path, from pause to colored change
-Focus: the human tries it with a real model in `test-vault/`
+Focus: the human uses it in real notes and reports the result later
 
 ## Done when
 
@@ -44,4 +44,6 @@ The human has written with it using their own OpenCode Go key and says it works.
 
 ## Later
 
-- None.
+Both wait for the human's report from real usage:
+- Type `weird` in the box to save the human's sentence and AI's version in one note, as examples for tuning the prompt.
+- Try the plugin on Linux and Windows.
