@@ -1,0 +1,9 @@
+{
+	"id": "writer-assistant",
+	"name": "Writer Assistant",
+	"version": "0.1.0",
+	"minAppVersion": "1.11.4",
+	"description": "Improves your English sentence by sentence while you write.",
+	"author": "Zenon",
+	"isDesktopOnly": true
+}

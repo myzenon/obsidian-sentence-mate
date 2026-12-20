@@ -1,0 +1,108 @@
+import { EditorView, ViewPlugin, ViewUpdate } from '@codemirror/view';
+import { rewriteMessages } from '../ai/chat';
+import { askAi } from '../ai/client';
+import { findFinishedPart } from '../rewrite/finished-part';
+import { nearbyText } from '../rewrite/nearby-text';
+import { Range } from '../rewrite/range';
+import { AiAccess, canUseAi } from './ai-access';
+import {
+	acceptForPart,
+	changedWordRanges,
+	replacePart,
+} from './replace-part';
+import {
+	addSession,
+	forgetPending,
+	getWriting,
+	PartAtAi,
+	pickUpPart,
+	releasePart,
+	writingState,
+} from './writing-state';
+
+const PAUSE_MS = 1000;
+
+export function rewriter(ai: AiAccess) {
+	return ViewPlugin.define((view) => watchWriting(view, ai));
+}
+
+function watchWriting(view: EditorView, ai: AiAccess) {
+	let timer: number | undefined;
+	let isClosed = false;
+	let nextOrder = 0;
+
+	const waitForPause = () => {
+		window.clearTimeout(timer);
+		timer = window.setTimeout(rewriteFinishedParts, PAUSE_MS);
+	};
+
+	const rewriteFinishedParts = () => {
+		if (view.composing) return waitForPause();
+		if (view.state.field(writingState).pending.length === 0) return;
+		if (!canUseAi(ai, view.state)) {
+			view.dispatch({ effects: forgetPending.of(null) });
+			return;
+		}
+		let part = findFinishedPart(getWriting(view.state));
+		while (part) {
+			void rewritePart(part);
+			part = findFinishedPart(getWriting(view.state));
+		}
+	};
+
+	const rewritePart = async (part: Range) => {
+		const id = crypto.randomUUID();
+		const note = view.state.doc.toString();
+		const original = note.slice(part.from, part.to);
+		view.dispatch({ effects: pickUpPart.of({ id, order: nextOrder++, ...part }) });
+
+		const answer = await askAi(
+			ai.getConnection(),
+			id,
+			rewriteMessages(original, nearbyText(note, part)),
+		);
+		if (isClosed) return;
+		ai.showProblem(answer.ok ? null : answer.problem);
+
+		const current = view.state
+			.field(writingState)
+			.partsAtAi.find((partAtAi) => partAtAi.id === id);
+		if (!current) return;
+		view.dispatch({ effects: releasePart.of(id) });
+		if (answer.ok) applyAnswer(view, current, original, answer.value);
+	};
+
+	return {
+		update(update: ViewUpdate) {
+			if (update.docChanged || update.selectionSet) waitForPause();
+		},
+		destroy() {
+			isClosed = true;
+			window.clearTimeout(timer);
+		},
+	};
+}
+
+function applyAnswer(
+	view: EditorView,
+	part: PartAtAi,
+	original: string,
+	answer: string,
+): void {
+	const text = acceptForPart(view.state, part, original, answer);
+	if (text === null || text === original) return;
+
+	const session = addSession.of({
+		id: part.id,
+		order: part.order,
+		from: part.from,
+		to: part.from + text.length,
+		original,
+		changedWords: changedWordRanges(part.from, original, text),
+		talk: [],
+		isWaiting: false,
+		readsWholeNote: false,
+		isRecent: true,
+	});
+	view.dispatch(replacePart(view.state, part, text, session));
+}
