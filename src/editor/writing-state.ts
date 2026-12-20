@@ -50,9 +50,9 @@ export const updateSession = StateEffect.define<
 export const openBox = StateEffect.define<OpenBox>();
 export const closeBox = StateEffect.define<null>();
 
-const processing = Decoration.mark({ class: 'writer-assistant-processing' });
-const goodPart = Decoration.mark({ class: 'writer-assistant-good' });
-const changedWord = Decoration.mark({ class: 'writer-assistant-changed' });
+const processing = Decoration.mark({ class: 'sentence-mate-processing' });
+const goodPart = Decoration.mark({ class: 'sentence-mate-good' });
+const changedWord = Decoration.mark({ class: 'sentence-mate-changed' });
 
 export const writingState = StateField.define<WritingState>({
 	create: () => ({

@@ -1,11 +1,11 @@
 import { Line, findPropertiesEnd, isTableRow, splitLines } from './note';
 import { Range } from './range';
 
-const NOTE_OFF = '%% ai-writing-assistant-off %%';
-const SECTION_START = '%% ai-writing-assistant-off-start %%';
-const SECTION_END = '%% ai-writing-assistant-off-end %%';
+const NOTE_OFF = '%% sentence-mate-off %%';
+const SECTION_START = '%% sentence-mate-off-start %%';
+const SECTION_END = '%% sentence-mate-off-end %%';
 const COMMENT_LINE =
-	/^[ \t]*%%[ \t]*ai-writing-assistant-off(-start|-end)?[ \t]*%%[ \t]*$/gm;
+	/^[ \t]*%%[ \t]*sentence-mate-off(-start|-end)?[ \t]*%%[ \t]*$/gm;
 
 interface Comment extends Range {
 	kind: 'note' | 'start' | 'end';

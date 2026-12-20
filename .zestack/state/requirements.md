@@ -25,14 +25,15 @@ The existing plugins we found need a select, a click, or a command for every rep
 9. **What AI never changes.** Code blocks, inline code, links, file paths, commands, and the properties at the top of a note. It can read them for context.
 
 10. **Turning it off.** Comments in the note do it, because the human uses several computers and the note goes to all of them. They are Obsidian comments, so they are hidden in reading view. The status bar menu writes and removes them, so the human never has to type them.
-    - `%% ai-writing-assistant-off %%` at the top turns the whole note off. It wins over sections.
-    - `%% ai-writing-assistant-off-start %%` and `%% ai-writing-assistant-off-end %%` turn off the section between them. Without the end comment, AI stays off until the end of the note.
+    - `%% sentence-mate-off %%` at the top turns the whole note off. It wins over sections.
+    - `%% sentence-mate-off-start %%` and `%% sentence-mate-off-end %%` turn off the section between them. Without the end comment, AI stays off until the end of the note.
     - Text that is off is never sent, also not as nearby text or when AI reads the whole note.
 11. **Status bar button.** It shows the `wand-sparkles` icon and the current model. The icon is green when AI is on where the cursor is, orange when it is off there, and red when a problem stops AI. Next to the orange icon, the text is `Note disabled` for a disabled note, `Section disabled` for a disabled section, and nothing when AI is disabled everywhere. The green is dark, so it doesn't distract. Clicking it opens a small menu: "Enable" (everywhere), "Disable this note", "Disable this section" (the selected text, or the paragraph at the cursor), the models used most, and "More models..." with the full list and search. The human never has to type a model name.
 12. **Settings page.** For things set once: the AI provider, its address, and the API key, with a "Test connection" button that sends one sentence and shows the time and the tokens used. The list has OpenCode Go, OpenAI, OpenRouter, Google Gemini, DeepSeek, Groq, Mistral, xAI, Ollama, and LM Studio, for other people who want to use the plugin. Choosing one fills in the address. Each provider has its own saved key, so a key is never sent to another company. "Custom" takes any address that accepts the OpenAI format. One provider at a time is enough for now.
 
 ## Scope
 
+- The plugin's name is **Sentence Mate**, with the id `sentence-mate` and the repo `myzenon/obsidian-sentence-mate`.
 - Only for the human first. Maybe published later.
 - Desktop only: Mac, Linux, and Windows, because the human uses all three. No phone for now.
 

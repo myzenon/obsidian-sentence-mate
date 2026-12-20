@@ -1,4 +1,4 @@
-# Writer Assistant
+# Sentence Mate
 
 An Obsidian plugin that improves your English sentence by sentence while you write.
 
@@ -40,8 +40,8 @@ Click the status bar to open the menu:
 | Menu item | What it does |
 |---|---|
 | Enable | Turns AI on or off everywhere |
-| Disable this note | Adds `%% ai-writing-assistant-off %%` at the top of the note |
-| Disable this section | Puts `%% ai-writing-assistant-off-start %%` and `%% ai-writing-assistant-off-end %%` around the selected text, or around the paragraph at your cursor |
+| Disable this note | Adds `%% sentence-mate-off %%` at the top of the note |
+| Disable this section | Puts `%% sentence-mate-off-start %%` and `%% sentence-mate-off-end %%` around the selected text, or around the paragraph at your cursor |
 
 Choose the same item again to remove the comments. They are hidden in reading view. If the end comment is missing, AI stays off until the end of the note.
 
@@ -52,8 +52,8 @@ The icon in the status bar is green when AI is on where your cursor is, orange w
 The plugin is for desktop only and needs Obsidian 1.11.4 or newer. It is not in the community plugin list. Install it with [BRAT](https://github.com/TfTHacker/obsidian42-brat):
 
 1. Install and turn on BRAT from Community plugins.
-2. Run BRAT's command to add a beta plugin, and paste `myzenon/obsidian-writer-assistant`.
-3. Open the Writer Assistant settings, choose your AI provider, and paste your API key.
+2. Run BRAT's command to add a beta plugin, and paste `myzenon/obsidian-sentence-mate`.
+3. Open the Sentence Mate settings, choose your AI provider, and paste your API key.
 4. Choose a model and click **Test**. It shows the answer, the time, and the tokens used.
 
 You need your own API key, and your provider may charge you. The settings list has OpenCode Go, OpenAI, OpenRouter, Google Gemini, DeepSeek, Groq, Mistral, xAI, Ollama, and LM Studio. "Custom" takes any address that accepts the OpenAI Chat Completions format. Only OpenCode Go has been tested with real answers.

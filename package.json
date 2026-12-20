@@ -1,6 +1,6 @@
 {
-	"name": "writer-assistant",
-	"version": "0.1.3",
+	"name": "sentence-mate",
+	"version": "0.2.0",
 	"description": "Improves your English sentence by sentence while you write in Obsidian.",
 	"license": "MIT",
 	"private": true,

@@ -6,7 +6,7 @@ vi.mock('obsidian', () => ({}));
 
 const on = { ...DEFAULT_SETTINGS, model: 'm' };
 const section =
-	'a\n%% ai-writing-assistant-off-start %%\nb\n%% ai-writing-assistant-off-end %%';
+	'a\n%% sentence-mate-off-start %%\nb\n%% sentence-mate-off-end %%';
 
 test('shows whether AI works where the cursor is', () => {
 	expect(getStatus(on, null, null)).toEqual({ state: 'on', text: 'm' });
@@ -16,7 +16,7 @@ test('shows whether AI works where the cursor is', () => {
 		text: 'Section disabled',
 	});
 	expect(
-		getStatus(on, null, { text: '%% ai-writing-assistant-off %%\na', cursor: 31 }),
+		getStatus(on, null, { text: '%% sentence-mate-off %%\na', cursor: 31 }),
 	).toEqual({ state: 'off', text: 'Note disabled' });
 	expect(getStatus({ ...on, isOn: false }, null, null)).toEqual({
 		state: 'off',

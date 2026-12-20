@@ -16,8 +16,8 @@ test('reads the current paragraph, two before it, and one after it', () => {
 
 test('never reads text that is off', () => {
 	const off = (text: string) =>
-		`%% ai-writing-assistant-off-start %%\n${text}\n%% ai-writing-assistant-off-end %%`;
-	const note = `one\n\n${off('SECRET a')}\n\ntwo PART end\n${off('SECRET b')}\n\nthree\n\n%% ai-writing-assistant-off-start %%\nSECRET c`;
+		`%% sentence-mate-off-start %%\n${text}\n%% sentence-mate-off-end %%`;
+	const note = `one\n\n${off('SECRET a')}\n\ntwo PART end\n${off('SECRET b')}\n\nthree\n\n%% sentence-mate-off-start %%\nSECRET c`;
 	for (const read of [nearbyText, wholeNoteText]) {
 		const { before, after } = read(note, partIn(note));
 		expect(before + after).not.toContain('SECRET');

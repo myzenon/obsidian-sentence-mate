@@ -63,7 +63,7 @@ export function openStatusMenu(event: MouseEvent, options: StatusMenuOptions): v
 
 function addLabel(menu: Menu, text: string): void {
 	const label = createFragment((fragment) => {
-		fragment.createSpan({ cls: 'writer-assistant-menu-label', text });
+		fragment.createSpan({ cls: 'sentence-mate-menu-label', text });
 	});
 	menu.addItem((item) => item.setTitle(label).setIsLabel(true));
 }

@@ -9,9 +9,9 @@ import {
 	toggleSectionOff,
 } from './ai-off';
 
-const NOTE = '%% ai-writing-assistant-off %%';
-const START = '%% ai-writing-assistant-off-start %%';
-const END = '%% ai-writing-assistant-off-end %%';
+const NOTE = '%% sentence-mate-off %%';
+const START = '%% sentence-mate-off-start %%';
+const END = '%% sentence-mate-off-end %%';
 
 function apply(note: string, changes: TextChange[]): string {
 	return EditorState.create({ doc: note }).update({ changes }).state.doc.toString();
@@ -51,7 +51,7 @@ test('stays off until the end when the end comment is missing', () => {
 test('reads comments only on their own line', () => {
 	expect(offText(`I write ${NOTE} here`)).toEqual([]);
 	expect(offText(`a\n${END}\nb`)).toEqual([]);
-	expect(offText('%%ai-writing-assistant-off%%\na')).toHaveLength(1);
+	expect(offText('%%sentence-mate-off%%\na')).toHaveLength(1);
 });
 
 test.each([

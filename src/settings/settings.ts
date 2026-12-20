@@ -4,7 +4,7 @@ import { ProviderId, PROVIDERS } from '../ai/providers';
 import { VimKeys } from '../editor/vim-keys';
 
 const RECENT_MODELS = 4;
-const KEY_ID = 'writer-assistant-api-key';
+const KEY_ID = 'sentence-mate-api-key';
 
 export interface Settings {
 	provider: ProviderId;

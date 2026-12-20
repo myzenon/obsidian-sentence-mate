@@ -35,7 +35,7 @@ export function mapVimKeys(keys: VimKeys): () => void {
 	const go = { older: goBack, newer: goNewer };
 	for (const direction of ['older', 'newer'] as const) {
 		if (!keys[direction]) continue;
-		const name = `writerAssistant-${direction}`;
+		const name = `sentenceMate-${direction}`;
 		vim.defineAction(name, ({ cm6 }, { steps, repeat }) =>
 			go[direction](cm6, steps ?? repeat ?? 1),
 		);

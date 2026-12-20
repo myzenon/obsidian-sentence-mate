@@ -11,7 +11,7 @@ import { SettingsPage } from './settings/settings-page';
 import { getStatus, OpenNote } from './settings/status';
 import { openStatusMenu } from './settings/status-menu';
 
-export default class WriterAssistantPlugin extends Plugin {
+export default class SentenceMatePlugin extends Plugin {
 	settings: Settings = DEFAULT_SETTINGS;
 	private showProblem: (problem: string | null) => void = () => {};
 	private unmapVimKeys: () => void = () => {};
@@ -23,7 +23,7 @@ export default class WriterAssistantPlugin extends Plugin {
 		};
 
 		const statusBar = this.addStatusBarItem();
-		statusBar.addClasses(['mod-clickable', 'writer-assistant-status']);
+		statusBar.addClasses(['mod-clickable', 'sentence-mate-status']);
 		setIcon(statusBar.createSpan({ cls: 'status-bar-item-icon' }), 'wand-sparkles');
 		const statusText = statusBar.createSpan();
 		let lastProblem: string | null = null;

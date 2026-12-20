@@ -40,7 +40,7 @@ export function box(ai: AiAccess): Extension {
 
 function isChangedWord(target: EventTarget | null): boolean {
 	return (
-		(target as HTMLElement | null)?.closest?.('.writer-assistant-changed') != null
+		(target as HTMLElement | null)?.closest?.('.sentence-mate-changed') != null
 	);
 }
 
@@ -73,7 +73,7 @@ function openByMouse(view: EditorView, word: HTMLElement): void {
 function closeByMouse(view: EditorView): void {
 	const { box: open } = view.state.field(writingState);
 	const input = view.dom.querySelector<HTMLInputElement>(
-		'.writer-assistant-box input',
+		'.sentence-mate-box input',
 	);
 	const isInUse = input?.matches(':focus') || input?.value;
 	if (open && !open.takesFocus && !isInUse) {
@@ -86,9 +86,9 @@ function createBox(
 	ai: AiAccess,
 	hover: ReturnType<typeof hoverTimers>,
 ): TooltipView {
-	const dom = createDiv({ cls: 'writer-assistant-box' });
-	const original = dom.createDiv({ cls: 'writer-assistant-original' });
-	const talk = dom.createDiv({ cls: 'writer-assistant-talk' });
+	const dom = createDiv({ cls: 'sentence-mate-box' });
+	const original = dom.createDiv({ cls: 'sentence-mate-original' });
+	const talk = dom.createDiv({ cls: 'sentence-mate-talk' });
 	const input = dom.createEl('input', {
 		type: 'text',
 		placeholder: 'Tell AI why, ask, or type revert',
@@ -107,14 +107,14 @@ function createBox(
 		talk.empty();
 		for (const { from, text } of session.talk) {
 			talk.createDiv({
-				cls: `writer-assistant-from-${from}`,
+				cls: `sentence-mate-from-${from}`,
 				text: from === 'ai' ? `AI: ${text}` : text,
 			});
 		}
 		if (session.isWaiting) {
 			talk
 				.createDiv({ text: 'AI: Thinking' })
-				.createSpan({ cls: 'writer-assistant-spinner' });
+				.createSpan({ cls: 'sentence-mate-spinner' });
 		}
 		talk.scrollTop = talk.scrollHeight;
 

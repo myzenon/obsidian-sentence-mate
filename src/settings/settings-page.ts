@@ -2,7 +2,7 @@ import { App, PluginSettingTab, Setting } from 'obsidian';
 import { rewriteMessages } from '../ai/chat';
 import { askAi, loadModels } from '../ai/client';
 import { ProviderId, PROVIDERS } from '../ai/providers';
-import type WriterAssistantPlugin from '../main';
+import type SentenceMatePlugin from '../main';
 import {
 	chooseModel,
 	chooseProvider,
@@ -17,7 +17,7 @@ const TEST_SENTENCE =
 export class SettingsPage extends PluginSettingTab {
 	constructor(
 		app: App,
-		private plugin: WriterAssistantPlugin,
+		private plugin: SentenceMatePlugin,
 	) {
 		super(app, plugin);
 	}
