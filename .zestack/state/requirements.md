@@ -16,7 +16,7 @@ The existing plugins we found need a select, a click, or a command for every rep
 
 1. **AI decides how much to change.** It leaves a good sentence alone, fixes small parts, or rephrases. The human can object.
 2. **When AI acts.** When the human stops typing, AI changes the finished parts in place, even in the middle of a sentence, because the human writes long sentences with commas. It never touches the part still being written.
-3. **How a change shows.** While AI works on a part, that part has a soft background color with a moving wave. When the answer arrives, the changed words get a same soft color with a small wave. Both are only on screen.
+3. **How a change shows.** While AI works on a part, that part has a soft background color with a moving wave. When the answer arrives, the changed words get a same soft color with a small wave. When the sentence is already good, the whole sentence gets a very light green, so the human knows it is not stuck. The green goes away when AI starts on the next part. All of this is only on screen. When AI's answer is thrown away, the status bar shows `ai: answer not used`.
 4. **Rewriting session.** Each sentence or finished part that AI changes is its own session, also when several change after the same pause, so the human can talk about or revert one without touching the others. The focus is on the last session, and vim keys can also go to older ones, for example 2 or 3 sessions back. The leader key is `\`: `\r` goes to the last session, `\2r` goes 2 sessions back, and `\R` goes to a newer one. `\r` with a number always counts from the last session, so it opens the same one again after the box closes or after a talk. They can be changed in settings.
 5. **Talking about a change.** A small box shows what the human wrote and one input line. It opens under the last line of the sentence, or above the first line when there is no room below, so it never covers the sentence. The human's cursor stays where it was while the box is open and after it closes. The main purpose is to let AI understand why the human chose those words. Reverting is also done through the input line.
 6. **Three ways to open the box.** A vim key, a different hotkey without vim, or a mouse hover that shows it as a tooltip.
@@ -26,7 +26,7 @@ The existing plugins we found need a select, a click, or a command for every rep
 
 10. **Turning it off.** A line `%% ai-off %%` in a note keeps AI off for that whole note. It is an Obsidian comment, so it is hidden in reading view.
 11. **Status bar button.** It shows the current model. Clicking it opens a small menu: AI on or off, "Off for this note" (adds or removes `%% ai-off %%`), the models used most, and "More models..." with the full list and search. The human never has to type a model name.
-12. **Settings page.** For things set once: the AI provider, its address, and the API key, with a "Test connection" button. Choosing OpenCode Go fills in the address. "Custom" takes any address that accepts the OpenAI format. One provider at a time is enough for now.
+12. **Settings page.** For things set once: the AI provider, its address, and the API key, with a "Test connection" button that sends one sentence and shows the time and the tokens used. The list has OpenCode Go, OpenAI, OpenRouter, Google Gemini, DeepSeek, Groq, Mistral, xAI, Ollama, and LM Studio, for other people who want to use the plugin. Choosing one fills in the address. Each provider has its own saved key, so a key is never sent to another company. "Custom" takes any address that accepts the OpenAI format. One provider at a time is enough for now.
 
 ## Scope
 
@@ -39,8 +39,8 @@ The human's OpenCode Go plan. Its docs say clients should send typical coding ag
 
 ## Open
 
+- Which model to use.
 - How long the pause is before AI acts.
 - How many paragraphs AI reads: 1, or 2 to 3 more (not decided).
 - Whether the wave plays once, and when the color goes away.
-- Which model to use.
 - Sentence test, agreed but paused: run about 20 real sentences through the model, and the human marks each result good or weird. Fine-tuning the wording waits for this.

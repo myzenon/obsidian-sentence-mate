@@ -14,6 +14,7 @@ import {
 	addSession,
 	forgetPending,
 	getWriting,
+	markGood,
 	PartAtAi,
 	pickUpPart,
 	releasePart,
@@ -62,14 +63,15 @@ function watchWriting(view: EditorView, ai: AiAccess) {
 			rewriteMessages(original, nearbyText(note, part)),
 		);
 		if (isClosed) return;
-		ai.showProblem(answer.ok ? null : answer.problem);
 
 		const current = view.state
 			.field(writingState)
 			.partsAtAi.find((partAtAi) => partAtAi.id === id);
-		if (!current) return;
-		view.dispatch({ effects: releasePart.of(id) });
-		if (answer.ok) applyAnswer(view, current, original, answer.value);
+		if (current) view.dispatch({ effects: releasePart.of(id) });
+		if (!answer.ok) return ai.showProblem(answer.problem);
+
+		const isUsed = !current || applyAnswer(view, current, original, answer.value.text);
+		ai.showProblem(isUsed ? null : 'answer not used');
 	};
 
 	return {
@@ -88,9 +90,13 @@ function applyAnswer(
 	part: PartAtAi,
 	original: string,
 	answer: string,
-): void {
+): boolean {
 	const text = acceptForPart(view.state, part, original, answer);
-	if (text === null || text === original) return;
+	if (text === null) return false;
+	if (text === original) {
+		view.dispatch({ effects: markGood.of({ from: part.from, to: part.to }) });
+		return true;
+	}
 
 	const session = addSession.of({
 		id: part.id,
@@ -105,4 +111,5 @@ function applyAnswer(
 		isRecent: true,
 	});
 	view.dispatch(replacePart(view.state, part, text, session));
+	return true;
 }

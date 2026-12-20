@@ -19,9 +19,10 @@ Chosen by the AI while building, the human can change each one:
 - The pause is 1 second.
 - AI reads the current paragraph, 2 before it, and 1 after it.
 - The wave plays once. The color stays until AI starts on a new part, or an undo.
+- A good part turns light green, and an answer that is thrown away shows `ai: answer not used`. Several good parts checked together all turn green.
 - Finished parts run at the same time, each with its own wave.
 - In the raw text of a table, rows are skipped. A cell edited in Live Preview works.
-- The default model is `claude-haiku-5-5`.
+- The default model is `claude-haiku-5-5`. With the human's key it answered in 1 second with 386 tokens sent and 31 received, against 1.9 seconds, 309 and 143 for `deepseek-v4.1-flash`. (tested by the human)
 - A clause with fewer than 3 words waits for the next one while the human is still on that line.
 - Only typed text is sent. Pasted text and old text are left alone.
 - Text that AI already changed is not sent again, also after an undo or when the human edits inside it.

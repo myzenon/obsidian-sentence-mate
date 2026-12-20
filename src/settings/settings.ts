@@ -1,13 +1,13 @@
 import { App } from 'obsidian';
 import { Connection } from '../ai/client';
+import { ProviderId, PROVIDERS } from '../ai/providers';
 import { VimKeys } from '../editor/vim-keys';
 
-export const OPENCODE_GO_ADDRESS = 'https://opencode.ai/inference/go/openai/v1';
 const RECENT_MODELS = 4;
 const KEY_ID = 'writer-assistant-api-key';
 
 export interface Settings {
-	provider: 'opencode-go' | 'custom';
+	provider: ProviderId;
 	customAddress: string;
 	model: string;
 	recentModels: string[];
@@ -18,8 +18,8 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
 	provider: 'opencode-go',
 	customAddress: '',
-	model: 'claude-haiku-5-5',
-	recentModels: ['claude-haiku-5-5', 'gpt-6-luna', 'deepseek-v4.1-flash'],
+	model: PROVIDERS['opencode-go'].models[0] ?? '',
+	recentModels: PROVIDERS['opencode-go'].models,
 	isOn: true,
 	vimKeys: { older: '\\r', newer: '\\R' },
 };
@@ -27,16 +27,27 @@ export const DEFAULT_SETTINGS: Settings = {
 export function getConnection(app: App, settings: Settings): Connection {
 	return {
 		address:
-			settings.provider === 'opencode-go'
-				? OPENCODE_GO_ADDRESS
-				: settings.customAddress,
-		key: app.secretStorage.getSecret(KEY_ID) ?? '',
+			settings.provider === 'custom'
+				? settings.customAddress
+				: PROVIDERS[settings.provider].address,
+		key: app.secretStorage.getSecret(keyId(settings.provider)) ?? '',
 		model: settings.model,
 	};
 }
 
-export function saveKey(app: App, key: string): void {
-	app.secretStorage.setSecret(KEY_ID, key.trim());
+export function saveKey(app: App, settings: Settings, key: string): void {
+	app.secretStorage.setSecret(keyId(settings.provider), key.trim());
+}
+
+function keyId(provider: ProviderId): string {
+	return provider === 'opencode-go' ? KEY_ID : `${KEY_ID}-${provider}`;
+}
+
+export function chooseProvider(settings: Settings, provider: ProviderId): void {
+	const models: string[] = PROVIDERS[provider].models;
+	settings.provider = provider;
+	settings.model = models[0] ?? '';
+	settings.recentModels = models;
 }
 
 export function chooseModel(settings: Settings, model: string): void {

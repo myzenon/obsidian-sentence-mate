@@ -1,5 +1,7 @@
 import { requestUrl } from 'obsidian';
+import manifest from '../../manifest.json';
 import {
+	describeTokens,
 	Message,
 	problemOfStatus,
 	readAnswer,
@@ -7,6 +9,7 @@ import {
 } from './chat';
 
 const TIMEOUT_MS = 10_000;
+export const NO_MODEL = 'no model chosen';
 
 export interface Connection {
 	address: string;
@@ -16,11 +19,17 @@ export interface Connection {
 
 export type Result<T> = { ok: true; value: T } | { ok: false; problem: string };
 
+export interface Answer {
+	text: string;
+	tokens: string;
+}
+
 export async function askAi(
 	connection: Connection,
 	sessionId: string,
 	messages: Message[],
-): Promise<Result<string>> {
+): Promise<Result<Answer>> {
+	if (!connection.model) return { ok: false, problem: NO_MODEL };
 	const response = await send(connection, '/chat/completions', {
 		sessionId,
 		body: { model: connection.model, messages },
@@ -29,7 +38,10 @@ export async function askAi(
 	const answer = readAnswer(response.value);
 	return answer === null
 		? { ok: false, problem: 'unreadable answer' }
-		: { ok: true, value: answer };
+		: {
+				ok: true,
+				value: { text: answer, tokens: describeTokens(response.value) },
+			};
 }
 
 export async function loadModels(
@@ -51,11 +63,11 @@ async function send(
 		method: chat ? 'POST' : 'GET',
 		throw: false,
 		headers: {
-			'User-Agent': 'writer-assistant/0.1.0',
+			'User-Agent': `${manifest.id}/${manifest.version}`,
 			...(key && { Authorization: `Bearer ${key}` }),
 			...(chat && {
 				'Content-Type': 'application/json',
-				'x-opencode-session': chat.sessionId,
+				...(isOpenCode(address) && { 'x-opencode-session': chat.sessionId }),
 			}),
 		},
 		...(chat && { body: JSON.stringify(chat.body) }),
@@ -76,6 +88,10 @@ async function send(
 		);
 	});
 	return Promise.race([request, timeout]);
+}
+
+function isOpenCode(address: string): boolean {
+	return address.startsWith('https://opencode.ai/');
 }
 
 function parseJson(text: string): unknown {

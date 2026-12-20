@@ -1,13 +1,18 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
+import { rewriteMessages } from '../ai/chat';
 import { askAi, loadModels } from '../ai/client';
+import { ProviderId, PROVIDERS } from '../ai/providers';
 import type WriterAssistantPlugin from '../main';
 import {
 	chooseModel,
+	chooseProvider,
 	getConnection,
-	OPENCODE_GO_ADDRESS,
 	saveKey,
 	Settings,
 } from './settings';
+
+const TEST_SENTENCE =
+	'the system needs to support multiple user usage, e.g like 1000 users in the same time.';
 
 export class SettingsPage extends PluginSettingTab {
 	constructor(
@@ -36,23 +41,22 @@ function showSettings(
 	new Setting(container)
 		.setName('AI provider')
 		.setDesc('Custom works with any address that accepts the OpenAI format.')
-		.addDropdown((dropdown) =>
-			dropdown
-				.addOption('opencode-go', 'OpenCode Go')
-				.addOption('custom', 'Custom')
-				.setValue(settings.provider)
-				.onChange(async (value) => {
-					settings.provider = value as Settings['provider'];
-					await save();
-					redraw();
-				}),
-		);
+		.addDropdown((dropdown) => {
+			for (const [id, { name }] of Object.entries(PROVIDERS)) {
+				dropdown.addOption(id, name);
+			}
+			dropdown.setValue(settings.provider).onChange(async (value) => {
+				chooseProvider(settings, value as ProviderId);
+				await save();
+				redraw();
+			});
+		});
 
 	new Setting(container).setName('Address').addText((text) => {
 		const isCustom = settings.provider === 'custom';
 		text
 			.setPlaceholder('http://localhost:11434/v1')
-			.setValue(isCustom ? settings.customAddress : OPENCODE_GO_ADDRESS)
+			.setValue(getConnection(app, settings).address)
 			.setDisabled(!isCustom)
 			.onChange(async (value) => {
 				settings.customAddress = value.trim();
@@ -62,12 +66,12 @@ function showSettings(
 
 	new Setting(container)
 		.setName('API key')
-		.setDesc('Kept only on this device.')
+		.setDesc('Kept only on this device, one for each provider.')
 		.addText((text) => {
 			text.inputEl.type = 'password';
 			text
 				.setValue(getConnection(app, settings).key)
-				.onChange((value) => saveKey(app, value));
+				.onChange((value) => saveKey(app, settings, value));
 		});
 
 	showModelSetting(container, app, settings, save);
@@ -89,7 +93,7 @@ function showSettings(
 
 	const test = new Setting(container)
 		.setName('Test connection')
-		.setDesc('Sends one tiny request to the model.')
+		.setDesc('Sends one sentence to the model and shows the time and tokens.')
 		.addButton((button) =>
 			button.setButtonText('Test').onClick(async () => {
 				button.setDisabled(true);
@@ -111,7 +115,7 @@ function showModelSetting(
 		const fill = (models: string[]) => {
 			dropdown.selectEl.empty();
 			for (const model of new Set([settings.model, ...models])) {
-				dropdown.addOption(model, model);
+				dropdown.addOption(model, model || 'Choose a model');
 			}
 			dropdown.setValue(settings.model);
 		};
@@ -142,10 +146,10 @@ async function testConnection(app: App, settings: Settings): Promise<string> {
 	const answer = await askAi(
 		getConnection(app, settings),
 		crypto.randomUUID(),
-		[{ role: 'user', content: 'Reply with OK.' }],
+		rewriteMessages(TEST_SENTENCE, { before: '', after: '' }),
 	);
 	const seconds = ((Date.now() - started) / 1000).toFixed(1);
 	return answer.ok
-		? `Works. ${settings.model} answered in ${seconds} seconds.`
+		? `Works. ${settings.model} answered in ${seconds} seconds: "${answer.value.text}" ${answer.value.tokens}`
 		: `Does not work: ${answer.problem}.`;
 }

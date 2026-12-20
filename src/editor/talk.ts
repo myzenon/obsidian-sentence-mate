@@ -90,7 +90,7 @@ async function askAboutSession(
 			talkMessages(session.original, current, around, session.talk),
 		);
 		return answer.ok
-			? { ok: true as const, value: readTalkAnswer(answer.value) }
+			? { ok: true as const, value: readTalkAnswer(answer.value.text) }
 			: answer;
 	};
 

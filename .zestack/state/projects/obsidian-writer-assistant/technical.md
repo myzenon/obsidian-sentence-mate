@@ -11,7 +11,9 @@ A direct web request in the OpenAI Chat Completions format, with no AI library, 
 - OpenCode Go address: `https://opencode.ai/inference/go/openai/v1` (from docs: https://opencode.ai/docs/console/api/inference/)
 - Every text model on Go also works through this format. (from docs: https://opencode.ai/docs/console/go/)
 - Go refuses a request without an `x-opencode-session` header. (tested by the AI: a request without a key returned `MissingSessionID`) Each rewriting session sends its own ID.
-- Other providers ignore that header. (AI guess, not checked)
+- Only OpenCode gets that header.
+- The addresses of the online providers exist and refuse a wrong key. That they, Ollama, and LM Studio give usable answers in this format is an (AI guess, not checked).
+- Anthropic is not in the list, because its docs say this format is mainly for testing. (from docs: https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk)
 
 ## Tests
 

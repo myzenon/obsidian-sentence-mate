@@ -106,6 +106,22 @@ export function readAnswer(body: unknown): string | null {
 
 interface ChatResponse {
 	choices?: { message?: { content?: unknown } }[];
+	usage?: {
+		prompt_tokens?: number;
+		completion_tokens?: number;
+		completion_tokens_details?: { reasoning_tokens?: number };
+	};
+}
+
+export function describeTokens(body: unknown): string {
+	const usage = (body as ChatResponse | null)?.usage;
+	if (usage?.prompt_tokens === undefined || usage.completion_tokens === undefined) {
+		return 'The provider did not report tokens.';
+	}
+	const thinking = usage.completion_tokens_details?.reasoning_tokens;
+	const thinkingText =
+		thinking === undefined ? 'thinking not reported' : `${thinking} for thinking`;
+	return `Tokens: ${usage.prompt_tokens} sent, ${usage.completion_tokens} received (${thinkingText}).`;
 }
 
 export function readModels(body: unknown): string[] {

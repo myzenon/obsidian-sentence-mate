@@ -4,7 +4,9 @@ import { findFinishedPart } from '../rewrite/finished-part';
 import {
 	addSession,
 	getWriting,
+	markGood,
 	pickUpPart,
+	releasePart,
 	Session,
 	writingState,
 } from './writing-state';
@@ -81,4 +83,31 @@ test('keeps sessions in writing order when a later answer arrives first', () => 
 		effects: [addSession.of(session('b', 2, 1)), addSession.of(session('a', 1, 0))],
 	}).state;
 	expect(state.field(writingState).sessions.map(({ id }) => id)).toEqual(['a', 'b']);
+});
+
+test('shows a good part until it is edited or the next part starts', () => {
+	const good = noteWith('It works fine.').update({
+		effects: markGood.of({ from: 0, to: 14 }),
+	}).state;
+	const goodParts = (state: EditorState) => state.field(writingState).goodParts;
+	const next = pickUpPart.of({ id: 'next', order: 1, from: 15, to: 20 });
+
+	expect(goodParts(typeAt(good, 14, ' More'))).toEqual([{ from: 0, to: 14 }]);
+	expect(goodParts(typeAt(good, 3, 'x'))).toEqual([]);
+	expect(
+		goodParts(typeAt(good, 14, ' More text').update({ effects: next }).state),
+	).toEqual([]);
+});
+
+test('does not send a part again after its answer came back', () => {
+	const typed = typeAt(noteWith('It works.'), 9, ' This is fine too. ');
+	const { parts, state } = pickUpAll(typed);
+	expect(parts).toEqual(['This is fine too.']);
+
+	const answered = state.update({ effects: releasePart.of('1') }).state;
+	expect(pickUpAll(answered).parts).toEqual([]);
+	const end = answered.doc.length;
+	expect(pickUpAll(typeAt(answered, end, 'he say it work.')).parts).toEqual([
+		'he say it work.',
+	]);
 });

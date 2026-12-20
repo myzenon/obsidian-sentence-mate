@@ -2,6 +2,7 @@ import {
 	EditorState,
 	StateEffect,
 	StateField,
+	Text,
 	Transaction,
 } from '@codemirror/state';
 import { Decoration, DecorationSet, EditorView } from '@codemirror/view';
@@ -32,6 +33,7 @@ export interface OpenBox {
 interface WritingState {
 	pending: Range[];
 	partsAtAi: PartAtAi[];
+	goodParts: Range[];
 	sessions: Session[];
 	visitedId: string | null;
 	box: OpenBox | null;
@@ -39,6 +41,7 @@ interface WritingState {
 
 export const pickUpPart = StateEffect.define<PartAtAi>();
 export const releasePart = StateEffect.define<string>();
+export const markGood = StateEffect.define<Range>();
 export const forgetPending = StateEffect.define<null>();
 export const addSession = StateEffect.define<Session>();
 export const updateSession = StateEffect.define<
@@ -48,25 +51,34 @@ export const openBox = StateEffect.define<OpenBox>();
 export const closeBox = StateEffect.define<null>();
 
 const processing = Decoration.mark({ class: 'writer-assistant-processing' });
+const goodPart = Decoration.mark({ class: 'writer-assistant-good' });
 const changedWord = Decoration.mark({ class: 'writer-assistant-changed' });
 
 export const writingState = StateField.define<WritingState>({
 	create: () => ({
 		pending: [],
 		partsAtAi: [],
+		goodParts: [],
 		sessions: [],
 		visitedId: null,
 		box: null,
 	}),
 	update(state, transaction) {
 		const followed = followTransaction(state, transaction);
-		return transaction.effects.reduce(applyEffect, followed);
+		const next = transaction.effects.reduce(applyEffect, followed);
+		return { ...next, pending: withoutBlanks(next.pending, transaction.newDoc) };
 	},
 	provide: (field) => [
 		EditorView.decorations.from(field, colorChangedWords),
 		EditorView.decorations.from(field, ({ partsAtAi }) =>
 			Decoration.set(
 				partsAtAi.map(({ from, to }) => processing.range(from, to)),
+				true,
+			),
+		),
+		EditorView.decorations.from(field, ({ goodParts }) =>
+			Decoration.set(
+				goodParts.map(({ from, to }) => goodPart.range(from, to)),
 				true,
 			),
 		),
@@ -130,6 +142,7 @@ function followTransaction(
 		...moved,
 		pending: mergeRanges([...mapRanges(state.pending, transaction), ...typed]),
 		partsAtAi: state.partsAtAi.flatMap((part) => followPart(part, transaction)),
+		goodParts: state.goodParts.flatMap((part) => followPart(part, transaction)),
 		sessions: mapRanges(state.sessions, transaction).map((session) => ({
 			...session,
 			changedWords: isUndoOrRedo(transaction)
@@ -145,13 +158,10 @@ function applyEffect(
 ): WritingState {
 	if (effect.is(pickUpPart)) {
 		const part = effect.value;
+		const shown = state.partsAtAi.length > 0 ? state : clearResults(state);
 		return {
-			...state,
+			...shown,
 			partsAtAi: [...state.partsAtAi, part],
-			sessions:
-				state.partsAtAi.length > 0
-					? state.sessions
-					: state.sessions.map((session) => ({ ...session, isRecent: false })),
 			pending: removeRange(state.pending, part),
 		};
 	}
@@ -160,6 +170,9 @@ function applyEffect(
 			...state,
 			partsAtAi: state.partsAtAi.filter(({ id }) => id !== effect.value),
 		};
+	}
+	if (effect.is(markGood)) {
+		return { ...state, goodParts: [...state.goodParts, effect.value] };
 	}
 	if (effect.is(forgetPending)) return { ...state, pending: [] };
 	if (effect.is(addSession)) {
@@ -186,10 +199,22 @@ function applyEffect(
 	return state;
 }
 
-function followPart(
-	part: PartAtAi,
+function withoutBlanks(ranges: Range[], note: Text): Range[] {
+	return ranges.filter(({ from, to }) => note.sliceString(from, to).trim() !== '');
+}
+
+function clearResults(state: WritingState): WritingState {
+	return {
+		...state,
+		goodParts: [],
+		sessions: state.sessions.map((session) => ({ ...session, isRecent: false })),
+	};
+}
+
+function followPart<T extends Range>(
+	part: T,
 	{ changes, startState }: Transaction,
-): PartAtAi[] {
+): T[] {
 	const isEnded = /[.!?,;:]/.test(startState.sliceDoc(part.to - 1, part.to));
 	let isTouched = false;
 	changes.iterChanges((from, to) => {

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import {
+	describeTokens,
 	problemOfStatus,
 	readAnswer,
 	readModels,
@@ -51,4 +52,17 @@ test('reads a talk answer', () => {
 		reply: 'Because it is plural.',
 		wantsWholeNote: false,
 	});
+});
+
+test('describes the tokens a request used', () => {
+	const usage = { prompt_tokens: 300, completion_tokens: 80 };
+	expect(
+		describeTokens({
+			usage: { ...usage, completion_tokens_details: { reasoning_tokens: 60 } },
+		}),
+	).toBe('Tokens: 300 sent, 80 received (60 for thinking).');
+	expect(describeTokens({ usage })).toBe(
+		'Tokens: 300 sent, 80 received (thinking not reported).',
+	);
+	expect(describeTokens({})).toBe('The provider did not report tokens.');
 });

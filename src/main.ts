@@ -1,5 +1,6 @@
 import { EditorView } from '@codemirror/view';
 import { Editor, Plugin } from 'obsidian';
+import { NO_MODEL } from './ai/client';
 import { AiAccess } from './editor/ai-access';
 import { box } from './editor/box';
 import { goNewer, goOlder } from './editor/go-to-session';
@@ -25,7 +26,7 @@ export default class WriterAssistantPlugin extends Plugin {
 		statusBar.addClass('mod-clickable');
 		this.showProblem = (problem) =>
 			statusBar.setText(
-				`ai: ${this.settings.isOn ? (problem ?? this.settings.model) : 'off'}`,
+				`ai: ${this.settings.isOn ? (problem ?? (this.settings.model || NO_MODEL)) : 'off'}`,
 			);
 		this.registerDomEvent(statusBar, 'click', (event) =>
 			openStatusMenu(event, {
