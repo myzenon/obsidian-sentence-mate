@@ -40,10 +40,11 @@ The human has written with it using their own OpenCode Go key and says it works.
 
 - `npm test`, `npm run build`, and `npm run lint` pass. Lint shows 3 warnings: two about the spelling of names, one about a newer way to build settings pages.
 - Tested by the AI in a separate Obsidian 1.15.0 on Mac with a fake AI server: clause change, undo (also vim `u`), off comments for a note, a section, and a table, refused answers, limit reached, typing while AI works, settings page.
-- Not tested: a real model, its quality and speed, Linux, and Windows.
+- Linux works. (tested by the human)
+- Not tested: Windows, and the quality of the changes in real notes.
 
 ## Later
 
 Both wait for the human's report from real usage:
 - Type `weird` in the box to save the human's sentence and AI's version in one note, as examples for tuning the prompt.
-- Try the plugin on Linux and Windows.
+- Try the plugin on Windows.

@@ -34,7 +34,8 @@ The human has used the keys, the box, and the menu with their own OpenCode Go ke
 
 - `npm test` (76 tests), `npm run build`, and `npm run lint` pass.
 - Tested by the AI in a separate Obsidian on Mac with a fake AI server and vim mode on: `\r`, `\2r`, `\R`, the box, why, a reason, a refused answer, reading the whole note, revert, hover, the command, and the status bar menu.
-- Not tested: a real model, Linux, and Windows.
+- Linux works. (tested by the human)
+- Not tested: Windows.
 
 ## Later
 
