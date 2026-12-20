@@ -38,6 +38,11 @@ function finishedPartOfLine(
 	const lineEnd = line.from + line.text.length;
 	const isWritingHere = cursor >= line.from && cursor <= lineEnd;
 	const bodyStart = line.from + linePrefix(line.text).length;
+	const pendingText = note.slice(
+		Math.max(bodyStart, pending.from),
+		Math.min(lineEnd, pending.to),
+	);
+	if (pendingText.trim() === '') return null;
 
 	const visibleText = isWritingHere
 		? line.text.slice(0, cursor - line.from)

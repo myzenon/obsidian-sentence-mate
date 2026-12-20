@@ -1,7 +1,7 @@
 {
 	"id": "sentence-mate",
 	"name": "Sentence Mate",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"minAppVersion": "1.11.4",
 	"description": "Improves your English sentence by sentence while you write.",
 	"author": "Zenon",

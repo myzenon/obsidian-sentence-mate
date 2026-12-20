@@ -111,3 +111,14 @@ test('does not send a part again after its answer came back', () => {
 		'he say it work.',
 	]);
 });
+
+test.each(['## Goal', '- Goal', '> Goal', '- [ ] Goal'])(
+	'does not send "%s" again after AI found it good',
+	(line) => {
+		const { parts, state } = pickUpAll(typeAt(noteWith('\n'), 0, line, line.length + 1));
+		expect(parts).toEqual(['Goal']);
+
+		const answered = state.update({ effects: releasePart.of('1') }).state;
+		expect(pickUpAll(answered).parts).toEqual([]);
+	},
+);
