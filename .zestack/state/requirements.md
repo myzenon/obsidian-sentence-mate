@@ -35,11 +35,10 @@ The existing plugins we found need a select, a click, or a command for every rep
 
 ## AI provider
 
-The human's OpenCode Go plan. Its docs say clients should send typical coding agent traffic. The human knows this and accepts it. (from docs: https://opencode.ai/docs/console/go/)
+The human's OpenCode Go plan, with `claude-haiku-5-5` as the default model. Its docs say clients should send typical coding agent traffic. The human knows this and accepts it. (from docs: https://opencode.ai/docs/console/go/)
 
 ## Open
 
-- Which model to use.
 - How long the pause is before AI acts.
 - How many paragraphs AI reads: 1, or 2 to 3 more (not decided).
 - Whether the wave plays once, and when the color goes away.
