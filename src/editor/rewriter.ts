@@ -1,10 +1,11 @@
 import { EditorView, ViewPlugin, ViewUpdate } from '@codemirror/view';
 import { rewriteMessages } from '../ai/chat';
 import { askAi } from '../ai/client';
+import { touchesAny } from '../rewrite/ai-off';
 import { findFinishedPart } from '../rewrite/finished-part';
 import { nearbyText } from '../rewrite/nearby-text';
 import { Range } from '../rewrite/range';
-import { AiAccess, canUseAi } from './ai-access';
+import { AiAccess, ANSWER_NOT_USED, offRangesIn } from './ai-access';
 import {
 	acceptForPart,
 	changedWordRanges,
@@ -45,10 +46,11 @@ function watchWriting(view: EditorView, ai: AiAccess) {
 
 	const rewriteFinishedParts = (isTyping: boolean) => {
 		if (view.composing) return waitForPause();
-		if (view.state.field(writingState).pending.length === 0) return;
-		if (!canUseAi(ai, view.state)) {
-			view.dispatch({ effects: forgetPending.of(null) });
-			return;
+		const { pending } = view.state.field(writingState);
+		if (pending.length === 0) return;
+		const off = offRangesIn(ai, view);
+		if (pending.some((range) => touchesAny(off, range))) {
+			view.dispatch({ effects: forgetPending.of(off) });
 		}
 		let part = findFinishedPart(getWriting(view.state, isTyping));
 		while (part) {
@@ -77,7 +79,7 @@ function watchWriting(view: EditorView, ai: AiAccess) {
 		if (!answer.ok) return ai.showProblem(answer.problem);
 
 		const isUsed = !current || applyAnswer(view, current, original, answer.value.text);
-		ai.showProblem(isUsed ? null : 'answer not used');
+		ai.showProblem(isUsed ? null : ANSWER_NOT_USED);
 	};
 
 	return {

@@ -1,6 +1,15 @@
-import { App, FuzzySuggestModal, MarkdownView, Menu } from 'obsidian';
+import { EditorView } from '@codemirror/view';
+import { App, Editor, FuzzySuggestModal, MarkdownView, Menu } from 'obsidian';
 import { loadModels } from '../ai/client';
-import { isAiOff, toggleAiOff } from '../rewrite/note';
+import {
+	isInside,
+	isNoteOff,
+	moveCursor,
+	offSections,
+	TextChange,
+	toggleNoteOff,
+	toggleSectionOff,
+} from '../rewrite/ai-off';
 import { chooseModel, getConnection, Settings } from './settings';
 
 export interface StatusMenuOptions {
@@ -18,9 +27,10 @@ export function openStatusMenu(event: MouseEvent, options: StatusMenuOptions): v
 	};
 
 	const menu = new Menu();
+	addLabel(menu, 'Writing help');
 	menu.addItem((item) =>
 		item
-			.setTitle('AI on')
+			.setTitle('Enable')
 			.setChecked(settings.isOn)
 			.onClick(() => {
 				settings.isOn = !settings.isOn;
@@ -29,23 +39,10 @@ export function openStatusMenu(event: MouseEvent, options: StatusMenuOptions): v
 	);
 
 	const editor = app.workspace.getActiveViewOfType(MarkdownView)?.editor;
-	if (editor) {
-		menu.addItem((item) =>
-			item
-				.setTitle('Off for this note')
-				.setChecked(isAiOff(editor.getValue()))
-				.onClick(() => {
-					const { from, to, insert } = toggleAiOff(editor.getValue());
-					editor.replaceRange(
-						insert,
-						editor.offsetToPos(from),
-						editor.offsetToPos(to),
-					);
-				}),
-		);
-	}
+	if (editor) addOffItems(menu, (editor as Editor & { cm: EditorView }).cm);
 
 	menu.addSeparator();
+	addLabel(menu, 'Model');
 	for (const model of settings.recentModels) {
 		menu.addItem((item) =>
 			item
@@ -62,6 +59,33 @@ export function openStatusMenu(event: MouseEvent, options: StatusMenuOptions): v
 		}),
 	);
 	menu.showAtMouseEvent(event);
+}
+
+function addLabel(menu: Menu, text: string): void {
+	const label = createFragment((fragment) => {
+		fragment.createSpan({ cls: 'writer-assistant-menu-label', text });
+	});
+	menu.addItem((item) => item.setTitle(label).setIsLabel(true));
+}
+
+function addOffItems(menu: Menu, view: EditorView): void {
+	const note = view.state.doc.toString();
+	const { from, to, head } = view.state.selection.main;
+	const apply = (changes: TextChange[]) =>
+		view.dispatch({ changes, selection: { anchor: moveCursor(head, changes) } });
+
+	menu.addItem((item) =>
+		item
+			.setTitle('Disable this note')
+			.setChecked(isNoteOff(note))
+			.onClick(() => apply(toggleNoteOff(note))),
+	);
+	menu.addItem((item) =>
+		item
+			.setTitle('Disable this section')
+			.setChecked(isInside(offSections(note), { from, to }))
+			.onClick(() => apply(toggleSectionOff(note, { from, to }))),
+	);
 }
 
 class ModelPicker extends FuzzySuggestModal<string> {

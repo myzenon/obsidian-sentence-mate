@@ -17,7 +17,7 @@ A direct web request in the OpenAI Chat Completions format, with no AI library, 
 
 ## Tests
 
-Vitest for the plain logic, such as finding the finished part, never changing code or links, and respecting `%% ai-off %%`, because a bug there could damage the human's notes. The human checks the look and feel by hand in a separate test vault: the wave, the box, and the vim keys. No automatic tests that open Obsidian, because they are too much work for a plugin only the human uses.
+Vitest for the plain logic, such as finding the finished part, never changing code or links, and respecting the off comments, because a bug there could damage the human's notes. The human checks the look and feel by hand in a separate test vault: the wave, the box, and the vim keys. No automatic tests that open Obsidian, because they are too much work for a plugin only the human uses.
 
 ## Commands
 

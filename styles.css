@@ -101,3 +101,27 @@
 	border-radius: 3px;
 	background-color: rgba(var(--color-green-rgb), 0.12);
 }
+
+.status-bar-item.writer-assistant-status {
+	gap: var(--size-4-1);
+}
+
+.writer-assistant-status > span:empty {
+	display: none;
+}
+
+.writer-assistant-status[data-state='on'] .status-bar-item-icon {
+	color: color-mix(in srgb, var(--color-green) 60%, black);
+}
+
+.writer-assistant-status[data-state='off'] .status-bar-item-icon {
+	color: var(--color-orange);
+}
+
+.writer-assistant-status[data-state='problem'] .status-bar-item-icon {
+	color: var(--color-red);
+}
+
+.writer-assistant-menu-label {
+	font-size: var(--font-ui-smaller);
+}

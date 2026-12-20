@@ -1,8 +1,9 @@
 import { EditorView } from '@codemirror/view';
 import { readTalkAnswer, TalkLine, talkMessages } from '../ai/chat';
 import { askAi } from '../ai/client';
-import { nearbyText } from '../rewrite/nearby-text';
-import { AiAccess, canUseAi } from './ai-access';
+import { touchesAny } from '../rewrite/ai-off';
+import { nearbyText, wholeNoteText } from '../rewrite/nearby-text';
+import { AiAccess, offRangesIn } from './ai-access';
 import {
 	acceptForPart,
 	changedWordRanges,
@@ -31,13 +32,12 @@ export async function talkToAi(
 	message: string,
 ): Promise<void> {
 	say(view, id, { from: 'writer', text: message }, true);
-	if (!canUseAi(ai, view.state)) {
-		say(view, id, { from: 'ai', text: 'AI is off.' }, false);
-		return;
-	}
-
 	const asked = findSession(view.state, id);
 	if (!asked) return;
+	if (touchesAny(offRangesIn(ai, view), asked)) {
+		say(view, id, { from: 'ai', text: 'AI is off here.' }, false);
+		return;
+	}
 	const sentText = view.state.sliceDoc(asked.from, asked.to);
 
 	const answer = await askAboutSession(view, ai, asked, sentText);
@@ -80,10 +80,10 @@ async function askAboutSession(
 ) {
 	const ask = async (readsWholeNote: boolean) => {
 		const note = view.state.doc.toString();
-		const { from, to } = findSession(view.state, session.id) ?? session;
+		const part = findSession(view.state, session.id) ?? session;
 		const around = readsWholeNote
-			? { before: note.slice(0, from), after: note.slice(to) }
-			: nearbyText(note, { from, to });
+			? wholeNoteText(note, part)
+			: nearbyText(note, part);
 		const answer = await askAi(
 			ai.getConnection(),
 			session.id,

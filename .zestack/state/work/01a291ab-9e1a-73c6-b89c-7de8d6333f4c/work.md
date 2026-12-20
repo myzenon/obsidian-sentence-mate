@@ -18,6 +18,7 @@ Chosen by the AI while building, the human can change each one:
 - The hotkey without vim has no number, so each press goes one session older.
 - `revert` or `undo` alone works at once without asking AI.
 - The menu lists up to 4 recently chosen models, not the models used most.
+- `answer not used` keeps the icon green, because AI still works.
 - The commands for the hotkeys have no default key. The human sets them in Obsidian's Hotkeys page.
 
 ## Tasks
@@ -31,7 +32,7 @@ The human has used the keys, the box, and the menu with their own OpenCode Go ke
 
 ## Verification
 
-- `npm test` (61 tests), `npm run build`, and `npm run lint` pass.
+- `npm test` (76 tests), `npm run build`, and `npm run lint` pass.
 - Tested by the AI in a separate Obsidian on Mac with a fake AI server and vim mode on: `\r`, `\2r`, `\R`, the box, why, a reason, a refused answer, reading the whole note, revert, hover, the command, and the status bar menu.
 - Not tested: a real model, Linux, and Windows.
 

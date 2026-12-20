@@ -42,7 +42,7 @@ interface WritingState {
 export const pickUpPart = StateEffect.define<PartAtAi>();
 export const releasePart = StateEffect.define<string>();
 export const markGood = StateEffect.define<Range>();
-export const forgetPending = StateEffect.define<null>();
+export const forgetPending = StateEffect.define<Range[]>();
 export const addSession = StateEffect.define<Session>();
 export const updateSession = StateEffect.define<
 	Partial<Session> & { id: string }
@@ -175,7 +175,9 @@ function applyEffect(
 	if (effect.is(markGood)) {
 		return { ...state, goodParts: [...state.goodParts, effect.value] };
 	}
-	if (effect.is(forgetPending)) return { ...state, pending: [] };
+	if (effect.is(forgetPending)) {
+		return { ...state, pending: effect.value.reduce(removeRange, state.pending) };
+	}
 	if (effect.is(addSession)) {
 		return {
 			...state,

@@ -19,7 +19,7 @@ Chosen by the AI while building, the human can change each one:
 - The pause is 1 second. A finished sentence goes to AI without the pause once the next one starts, and a finished line goes when Enter is pressed. A part that ends with a comma waits for the pause.
 - AI reads the current paragraph, 2 before it, and 1 after it.
 - The wave plays once. The color stays until AI starts on a new part, or an undo.
-- A good part turns light green, and an answer that is thrown away shows `ai: answer not used`. Several good parts checked together all turn green.
+- A good part turns light green, and an answer that is thrown away shows `answer not used`. Several good parts checked together all turn green.
 - Finished parts run at the same time, each with its own wave.
 - In the raw text of a table, rows are skipped. A cell edited in Live Preview works.
 - The default model is `claude-haiku-5-5`. With the human's key it answered in 1 second with 386 tokens sent and 31 received, against 1.9 seconds, 309 and 143 for `deepseek-v4.1-flash`. (tested by the human)
@@ -39,7 +39,7 @@ The human has written with it using their own OpenCode Go key and says it works.
 ## Verification
 
 - `npm test`, `npm run build`, and `npm run lint` pass. Lint shows 3 warnings: two about the spelling of names, one about a newer way to build settings pages.
-- Tested by the AI in a separate Obsidian 1.15.0 on Mac with a fake AI server: clause change, undo (also vim `u`), `%% ai-off %%`, refused answers, limit reached, typing while AI works, settings page.
+- Tested by the AI in a separate Obsidian 1.15.0 on Mac with a fake AI server: clause change, undo (also vim `u`), off comments for a note, a section, and a table, refused answers, limit reached, typing while AI works, settings page.
 - Not tested: a real model, its quality and speed, Linux, and Windows.
 
 ## Later

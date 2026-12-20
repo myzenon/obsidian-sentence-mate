@@ -1,6 +1,5 @@
 import { EditorView } from '@codemirror/view';
-import { Editor, Plugin } from 'obsidian';
-import { NO_MODEL } from './ai/client';
+import { Editor, MarkdownView, Plugin, setIcon } from 'obsidian';
 import { AiAccess } from './editor/ai-access';
 import { box } from './editor/box';
 import { goNewer, goOlder } from './editor/go-to-session';
@@ -9,6 +8,7 @@ import { mapVimKeys } from './editor/vim-keys';
 import { writingState } from './editor/writing-state';
 import { DEFAULT_SETTINGS, getConnection, Settings } from './settings/settings';
 import { SettingsPage } from './settings/settings-page';
+import { getStatus, OpenNote } from './settings/status';
 import { openStatusMenu } from './settings/status-menu';
 
 export default class WriterAssistantPlugin extends Plugin {
@@ -23,11 +23,21 @@ export default class WriterAssistantPlugin extends Plugin {
 		};
 
 		const statusBar = this.addStatusBarItem();
-		statusBar.addClass('mod-clickable');
-		this.showProblem = (problem) =>
-			statusBar.setText(
-				`ai: ${this.settings.isOn ? (problem ?? (this.settings.model || NO_MODEL)) : 'off'}`,
-			);
+		statusBar.addClasses(['mod-clickable', 'writer-assistant-status']);
+		setIcon(statusBar.createSpan({ cls: 'status-bar-item-icon' }), 'wand-sparkles');
+		const statusText = statusBar.createSpan();
+		let lastProblem: string | null = null;
+		const showStatus = () => {
+			const { state, text } = getStatus(this.settings, lastProblem, this.getOpenNote());
+			statusBar.dataset.state = state;
+			statusText.setText(text);
+		};
+		this.showProblem = (problem) => {
+			lastProblem = problem;
+			showStatus();
+		};
+		this.registerEvent(this.app.workspace.on('active-leaf-change', showStatus));
+		this.registerEvent(this.app.workspace.on('file-open', showStatus));
 		this.registerDomEvent(statusBar, 'click', (event) =>
 			openStatusMenu(event, {
 				app: this.app,
@@ -42,7 +52,14 @@ export default class WriterAssistantPlugin extends Plugin {
 			getConnection: () => getConnection(this.app, this.settings),
 			showProblem: this.showProblem,
 		};
-		this.registerEditorExtension([writingState, rewriter(ai), box(ai)]);
+		this.registerEditorExtension([
+			writingState,
+			rewriter(ai),
+			box(ai),
+			EditorView.updateListener.of(({ docChanged, selectionSet }) => {
+				if (docChanged || selectionSet) showStatus();
+			}),
+		]);
 		this.addGoToCommand('older', goOlder);
 		this.addGoToCommand('newer', (view) => goNewer(view, 1));
 		this.addSettingTab(new SettingsPage(this.app, this));
@@ -53,6 +70,13 @@ export default class WriterAssistantPlugin extends Plugin {
 	async saveSettings() {
 		await this.saveData(this.settings);
 		this.applySettings();
+	}
+
+	private getOpenNote(): OpenNote | null {
+		const editor = this.app.workspace.getActiveViewOfType(MarkdownView)?.editor;
+		return editor
+			? { text: editor.getValue(), cursor: editor.posToOffset(editor.getCursor()) }
+			: null;
 	}
 
 	private applySettings() {
