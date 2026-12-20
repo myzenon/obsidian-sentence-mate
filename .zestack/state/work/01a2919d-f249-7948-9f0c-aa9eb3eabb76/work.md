@@ -16,7 +16,7 @@ The human types in a note and stops. AI fixes the finished part in place, and th
 Only the main path. The box, talking to AI, vim keys, hotkey, mouse hover, and the status bar menu come in the second feature.
 
 Chosen by the AI while building, the human can change each one:
-- The pause is 1 second.
+- The pause is 1 second. A finished sentence goes to AI without the pause once the next one starts, and a finished line goes when Enter is pressed. A part that ends with a comma waits for the pause.
 - AI reads the current paragraph, 2 before it, and 1 after it.
 - The wave plays once. The color stays until AI starts on a new part, or an undo.
 - A good part turns light green, and an answer that is thrown away shows `ai: answer not used`. Several good parts checked together all turn green.

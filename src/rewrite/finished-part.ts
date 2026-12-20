@@ -7,6 +7,7 @@ export interface Writing {
 	cursor: number;
 	pending: Range[];
 	settled: Range[];
+	isTyping: boolean;
 }
 
 const MIN_WORDS_WHILE_WRITING = 3;
@@ -30,7 +31,7 @@ export function findFinishedPart(writing: Writing): Range | null {
 }
 
 function finishedPartOfLine(
-	{ note, cursor, settled }: Writing,
+	{ note, cursor, settled, isTyping }: Writing,
 	pending: Range,
 	line: Line,
 ): Range | null {
@@ -42,7 +43,12 @@ function finishedPartOfLine(
 		? line.text.slice(0, cursor - line.from)
 		: line.text;
 	const ends = clauseEnds(visibleText).map((end) => line.from + end);
-	const limit = isWritingHere ? (ends[ends.length - 1] ?? bodyStart) : lineEnd;
+	const finishedEnds = isTyping
+		? ends.filter((end) => isNextSentenceStarted(visibleText, end - line.from))
+		: ends;
+	const limit = isWritingHere
+		? (finishedEnds[finishedEnds.length - 1] ?? bodyStart)
+		: lineEnd;
 
 	const settledBefore = settled
 		.filter(({ to }) => to <= pending.from)
@@ -67,6 +73,10 @@ function finishedPartOfLine(
 	const words = note.slice(part.from, part.to).match(/\p{L}[\p{L}\p{N}'’-]*/gu);
 	const minWords = isWritingHere ? MIN_WORDS_WHILE_WRITING : 1;
 	return (words?.length ?? 0) >= minWords ? part : null;
+}
+
+function isNextSentenceStarted(text: string, end: number): boolean {
+	return /[.!?]$/.test(text.slice(0, end)) && /^\s+\S/.test(text.slice(end));
 }
 
 function clauseEnds(text: string): number[] {

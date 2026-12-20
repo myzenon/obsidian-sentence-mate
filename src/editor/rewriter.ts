@@ -28,26 +28,32 @@ export function rewriter(ai: AiAccess) {
 }
 
 function watchWriting(view: EditorView, ai: AiAccess) {
-	let timer: number | undefined;
+	let pauseTimer: number | undefined;
+	let typingTimer: number | undefined;
 	let isClosed = false;
 	let nextOrder = 0;
 
 	const waitForPause = () => {
-		window.clearTimeout(timer);
-		timer = window.setTimeout(rewriteFinishedParts, PAUSE_MS);
+		window.clearTimeout(pauseTimer);
+		pauseTimer = window.setTimeout(() => rewriteFinishedParts(false), PAUSE_MS);
 	};
 
-	const rewriteFinishedParts = () => {
+	const rewriteAfterThisUpdate = () => {
+		window.clearTimeout(typingTimer);
+		typingTimer = window.setTimeout(() => rewriteFinishedParts(true));
+	};
+
+	const rewriteFinishedParts = (isTyping: boolean) => {
 		if (view.composing) return waitForPause();
 		if (view.state.field(writingState).pending.length === 0) return;
 		if (!canUseAi(ai, view.state)) {
 			view.dispatch({ effects: forgetPending.of(null) });
 			return;
 		}
-		let part = findFinishedPart(getWriting(view.state));
+		let part = findFinishedPart(getWriting(view.state, isTyping));
 		while (part) {
 			void rewritePart(part);
-			part = findFinishedPart(getWriting(view.state));
+			part = findFinishedPart(getWriting(view.state, isTyping));
 		}
 	};
 
@@ -77,10 +83,12 @@ function watchWriting(view: EditorView, ai: AiAccess) {
 	return {
 		update(update: ViewUpdate) {
 			if (update.docChanged || update.selectionSet) waitForPause();
+			if (update.docChanged) rewriteAfterThisUpdate();
 		},
 		destroy() {
 			isClosed = true;
-			window.clearTimeout(timer);
+			window.clearTimeout(pauseTimer);
+			window.clearTimeout(typingTimer);
 		},
 	};
 }

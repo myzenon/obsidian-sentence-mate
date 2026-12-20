@@ -90,13 +90,14 @@ export function returnToNote(view: EditorView): void {
 	view.focus();
 }
 
-export function getWriting(state: EditorState) {
+export function getWriting(state: EditorState, isTyping: boolean) {
 	const { pending, sessions, partsAtAi } = state.field(writingState);
 	return {
 		note: state.doc.toString(),
 		cursor: state.selection.main.head,
 		pending,
 		settled: [...sessions, ...partsAtAi],
+		isTyping,
 	};
 }
 

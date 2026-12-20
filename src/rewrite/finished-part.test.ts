@@ -4,12 +4,12 @@ import { Range } from './range';
 
 function finished(
 	noteWithCursor: string,
-	{ pendingFrom = 0, settled = [] as Range[] } = {},
+	{ pendingFrom = 0, settled = [] as Range[], isTyping = false } = {},
 ): string | null {
 	const cursor = noteWithCursor.lastIndexOf('|');
 	const note = noteWithCursor.slice(0, cursor) + noteWithCursor.slice(cursor + 1);
 	const pending = [{ from: pendingFrom, to: cursor }];
-	const part = findFinishedPart({ note, cursor, pending, settled });
+	const part = findFinishedPart({ note, cursor, pending, settled, isTyping });
 	return part && note.slice(part.from, part.to);
 }
 
@@ -84,4 +84,21 @@ test('leaves out text after the cursor', () => {
 	expect(finished('it work fine now, | but the old text stays.')).toBe(
 		'it work fine now,',
 	);
+});
+
+test('while typing, takes a sentence once the next one starts', () => {
+	const typing = { isTyping: true };
+	expect(finished('She go to the office.|', typing)).toBeNull();
+	expect(finished('She go to the office. |', typing)).toBeNull();
+	expect(finished('She go to the office. t|', typing)).toBe('She go to the office.');
+	expect(finished('She go to the office. then, he say|', typing)).toBe(
+		'She go to the office.',
+	);
+	expect(finished('She go to the office\n|', typing)).toBe('She go to the office');
+});
+
+test('while typing, leaves finished clauses for the pause', () => {
+	const typing = { isTyping: true };
+	expect(finished('it support many user, but the data|', typing)).toBeNull();
+	expect(finished('it support many database, e.g. mysql|', typing)).toBeNull();
 });

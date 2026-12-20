@@ -28,12 +28,12 @@ function typeAt(state: EditorState, at: number, text: string, cursor?: number) {
 function pickUpAll(start: EditorState): { parts: string[]; state: EditorState } {
 	let state = start;
 	const parts: string[] = [];
-	let part = findFinishedPart(getWriting(state));
+	let part = findFinishedPart(getWriting(state, false));
 	while (part && parts.length < MORE_THAN_ANY_NOTE_HAS) {
 		parts.push(state.sliceDoc(part.from, part.to));
 		const effects = pickUpPart.of({ id: `${parts.length}`, order: parts.length, ...part });
 		state = state.update({ effects }).state;
-		part = findFinishedPart(getWriting(state));
+		part = findFinishedPart(getWriting(state, false));
 	}
 	return { parts, state };
 }

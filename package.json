@@ -1,6 +1,6 @@
 {
 	"name": "writer-assistant",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"description": "Improves your English sentence by sentence while you write in Obsidian.",
 	"private": true,
 	"main": "main.js",
