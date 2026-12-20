@@ -4,10 +4,9 @@ An Obsidian plugin that improves your English sentence by sentence while you wri
 
 You write everything yourself. AI only improves the same sentence, in place. It is told never to add ideas or extra sentences, and the plugin throws away an answer that adds a sentence.
 
-```
-You write:   the system needs to support multiple user usage, e.g like 1000 users in the same time.
-It becomes:  the system needs to support multiple users at the same time, e.g. 1000 concurrent users.
-```
+![A sentence is improved while the next one is typed, then the old words are brought back](docs/demo.gif)
+
+In this recording, AI improves the first sentence while the second one is typed. The second sentence is already good, so it turns light green. Then `\r` opens the box, and `revert` brings the old words back. The recording uses a saved answer from `claude-haiku-5-5`.
 
 ## How it works
 
@@ -25,6 +24,8 @@ Only text you type is sent to be improved. Pasted text and old text are left alo
 ## Talk about a change
 
 Open the box of a change to see what you wrote. Then tell AI what you meant, ask why, or type `revert` to get your own words back.
+
+![The box under a changed sentence shows what the writer wrote](docs/box.png)
 
 | Way | How |
 |---|---|
